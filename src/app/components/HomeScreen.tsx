@@ -15,6 +15,9 @@ import {
   ShieldCheck,
   User as UserIcon,
   Users,
+  LayoutTemplate,
+  RotateCw,
+  ArrowUp,
   type LucideIcon,
 } from "lucide-react";
 const ProfilePanel = lazy(() => import("@/app/components/profile/ProfilePanel"));
@@ -32,6 +35,7 @@ import SettingsModal from "@/app/components/SettingsModal";
 import Modal from "@/app/components/ui/Modal";
 import { useTheme, applyTheme, getStoredThemeId, THEMES, type Theme } from "@/app/lib/theme";
 import type { User } from "@/app/lib/auth";
+import LayoutModal from '@/app/components/layout/LayoutModal';
 
 type MenuItem = {
   id: string;
@@ -110,7 +114,21 @@ type HomeScreenProps = {
 export default function HomeScreen({
   ...props
 }: HomeScreenProps) {
-  return <Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-app"><Loader2 aria-label="読み込み中" className="animate-spin text-primary" /></div>}><HomeContent {...props} /></Suspense>;
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  return <div className="layout-shell">
+    <aside className="layout-tools" aria-label="便利ツール">
+      <Button variant="outline" title="ページ再読み込み" className="justify-start bg-surface" onClick={() => window.location.reload()}><RotateCw />再読み込み</Button>
+      <Button variant="outline" title="最上部へ戻る" className="justify-start bg-surface" onClick={() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelector('.chat-conversation .overflow-y-auto')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }}><ArrowUp />最上部へ</Button>
+    </aside>
+    <div className="layout-main"><Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-app"><Loader2 aria-label="読み込み中" className="animate-spin text-primary" /></div>}><HomeContent {...props} /></Suspense></div>
+    <aside className="layout-tools layout-tools-right" aria-label="表示設定">
+      <Button variant="outline" title="レイアウト" className="h-auto flex-col gap-2 bg-surface py-4" onClick={() => setLayoutOpen(true)}><LayoutTemplate />レイアウト</Button>
+    </aside>
+    {layoutOpen && <LayoutModal onClose={() => setLayoutOpen(false)} />}
+  </div>;
 }
 
 function HomeContent({
@@ -137,6 +155,7 @@ function HomeContent({
   >(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const { currentTheme, themeId, changeTheme } = useTheme();
 
   useEffect(() => {
@@ -283,6 +302,10 @@ function HomeContent({
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gallery text-gallery-accent"><Images className="size-6" /></span>
                 <span className="pt-4 text-[15px] font-bold">ギャラリー</span>
               </Button>
+              <Button variant="ghost" onClick={() => setLayoutOpen(true)} className="col-start-2 flex h-auto min-h-36 flex-col items-start justify-between whitespace-normal rounded-3xl bg-layout-tint p-5 text-left text-foreground shadow-sm">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-layout-accent"><LayoutTemplate className="size-6" /></span>
+                <span className="pt-4 text-[15px] font-bold">レイアウト</span>
+              </Button>
             </div>
           </section>
         </div>
@@ -319,6 +342,7 @@ function HomeContent({
       {themeOpen && (
         <ThemeModal themeId={themeId} onPick={changeTheme} onClose={() => setThemeOpen(false)} />
       )}
+      {layoutOpen && <LayoutModal onClose={() => setLayoutOpen(false)} />}
     </div>
   );
 }

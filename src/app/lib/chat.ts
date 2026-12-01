@@ -80,7 +80,7 @@ export async function fetchMessages(context: ChatContext, scopeId: string, befor
 
 // Reconcile the loaded window (including earlier pages) without downloading an entire history.
 export async function refreshMessages(context: ChatContext, scopeId: string, loadedCount: number): Promise<ChatMessage[]> {
-  const limit = Math.max(50, loadedCount + 50);
+  const limit = Math.max(50, loadedCount);
   const { data, error } = await supabase.from('chat_messages')
     .select('id, context, scope_id, sender_login_id, body, media_url, media_type, call_type, call_duration_sec, call_status, created_at, sender:profiles!sender_login_id(display_name, avatar_image_url)')
     .eq('context', context).eq('scope_id', scopeId).order('created_at', { ascending: false }).limit(limit);

@@ -14,6 +14,7 @@ import {
   Mic,
   VideoOff,
   MicOff,
+  Trash2,
 } from "lucide-react";
 import ProfileModal from "@/app/components/profile/ProfileModal";
 import { supabase } from "@/app/lib/supabase";
@@ -34,6 +35,10 @@ import {
   type ChatMessage,
 } from "@/app/lib/chat";
 import { Button } from '@/components/ui/button';
+import Modal from '@/app/components/ui/Modal';
+import MessageText from './MessageText';
+import { canDeleteMessage } from '@/app/lib/layoutRules';
+import { deleteChatMessage, refreshMessages } from '@/app/lib/chat';
 
 type ChatConversationProps = {
   context: ChatContext;
@@ -84,6 +89,10 @@ export default function ChatConversation({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const callTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const messagesRef = useRef<ChatMessage[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ChatMessage | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const reload = useCallback(() => {
     return fetchMessages(context, scopeId)
@@ -96,8 +105,56 @@ export default function ChatConversation({
   }, [reload]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesRef.current = messages;
+    const container = scrollRef.current;
+    if (!container || container.scrollHeight - container.scrollTop - container.clientHeight < 180 || messages.at(-1)?.senderLoginId === loginId) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }, [messages]);
+
+  useEffect(() => {
+    let disposed = false;
+    let inFlight = false;
+    let queued = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      if (disposed || document.visibilityState === 'hidden') return;
+      if (inFlight) { queued = true; return; }
+      inFlight = true;
+      try {
+        const next = await refreshMessages(context, scopeId, messagesRef.current.length);
+        if (!disposed) {
+          const previous = messagesRef.current;
+          if (JSON.stringify(previous) !== JSON.stringify(next)) {
+            messagesRef.current = next;
+            setMessages(next);
+          }
+        }
+      } catch { /* Retry on reconnect or fallback polling. */ }
+      finally { inFlight = false; if (queued && !disposed) { queued = false; schedule(); } }
+    };
+    const schedule = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { void refresh(); }, 150);
+    };
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session && !disposed) void supabase.realtime.setAuth(data.session.access_token);
+    });
+    const channel = supabase.channel(`chat:${context}:${scopeId}`, { config: { private: true } })
+      .on('broadcast', { event: 'changed' }, schedule)
+      .subscribe(status => { if (status === 'SUBSCRIBED') schedule(); });
+    const fallback = setInterval(() => { void refresh(); }, 15000);
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('online', schedule);
+    return () => {
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      clearInterval(fallback);
+      document.removeEventListener('visibilitychange', schedule);
+      window.removeEventListener('online', schedule);
+      void supabase.removeChannel(channel);
+    };
+  }, [context, scopeId]);
 
   const handleSendText = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -315,7 +372,7 @@ export default function ChatConversation({
   }, []);
 
   return (
-    <div className="animate-screen-in flex min-h-screen flex-col bg-sky-50">
+    <div className="chat-conversation flex h-dvh min-h-0 flex-col bg-app">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
         <button
           type="button"
@@ -344,7 +401,7 @@ export default function ChatConversation({
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {hasOlder && <Button variant="outline" className="mb-3 w-full" disabled={loadingOlder} onClick={async () => {
           const first = messages[0]; if (!first) return; setLoadingOlder(true);
           try { const older = await fetchMessages(context, scopeId, first.createdAt); setMessages(prev => [...older, ...prev]); setHasOlder(older.length === 50); }
@@ -366,6 +423,7 @@ export default function ChatConversation({
                 msg={msg}
                 isOwn={msg.senderLoginId === loginId}
                 onOpenProfile={(id) => setSelectedLoginId(id)}
+                onDelete={canDeleteMessage(msg.senderLoginId, loginId) ? () => setDeleteTarget(msg) : undefined}
               />
             ))}
           </ul>
@@ -526,6 +584,24 @@ export default function ChatConversation({
       {selectedLoginId && (
         <ProfileModal loginId={selectedLoginId} viewerLoginId={loginId} onClose={() => setSelectedLoginId(null)} />
       )}
+      {deleteTarget && <Modal label="メッセージを削除" onClose={() => { if (!deleting) setDeleteTarget(null); }}>
+        <div className="px-6 pb-6 pt-12 text-foreground">
+          <h2 className="text-lg font-bold">このメッセージを削除しますか？</h2>
+          <p className="mt-2 text-sm text-sub">相手の画面からも削除されます。</p>
+          <div className="mt-6 flex justify-end gap-3">
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteTarget(null)}>キャンセル</Button>
+            <Button variant="destructive" disabled={deleting} onClick={async () => {
+              setDeleting(true);
+              try {
+                await deleteChatMessage(deleteTarget.id, loginId);
+                setMessages(prev => prev.filter(msg => msg.id !== deleteTarget.id));
+                setDeleteTarget(null);
+              } catch (err) { setError(err instanceof Error ? err.message : '削除できませんでした'); }
+              finally { setDeleting(false); }
+            }}><Trash2 />削除</Button>
+          </div>
+        </div>
+      </Modal>}
     </div>
   );
 }
@@ -534,10 +610,12 @@ function MessageBubble({
   msg,
   isOwn,
   onOpenProfile,
+  onDelete,
 }: {
   msg: ChatMessage;
   isOwn: boolean;
   onOpenProfile: (loginId: string) => void;
+  onDelete: (() => void) | undefined;
 }) {
   // Call-related messages
   if (msg.callType && msg.callStatus) {
@@ -585,7 +663,7 @@ function MessageBubble({
         </button>
       )}
       <div
-        className={`max-w-[80%] overflow-hidden rounded-2xl ${isOwn ? "bg-cyan-500 text-white" : "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/70"}`}
+        className={`max-w-[85%] overflow-hidden rounded-2xl text-foreground ${isOwn ? 'bg-chat-own' : 'bg-chat-other shadow-sm ring-1 ring-border'}`}
       >
         {msg.mediaUrl && isImageMessage(msg.mediaType) && (
           <img src={msg.mediaUrl} alt="" loading="lazy" decoding="async" className="max-h-60 w-full object-contain" />
@@ -594,19 +672,22 @@ function MessageBubble({
           <video src={msg.mediaUrl} controls playsInline preload="none" className="max-h-60 w-full object-contain" />
         )}
         {msg.body && (
-          <p className="whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-relaxed">
-            {msg.body}
+          <p className="whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-relaxed md:text-base [overflow-wrap:anywhere]">
+            <MessageText text={msg.body} />
           </p>
         )}
       </div>
-      <span className="text-[10px] text-slate-500">{formatTime(msg.createdAt)}</span>
+      <div className="flex items-center gap-2 text-sub">
+        <span className="text-xs">{formatTime(msg.createdAt)}</span>
+        {isOwn && onDelete && <Button variant="ghost" size="icon" onClick={onDelete} aria-label="メッセージを削除" title="メッセージを削除" className="h-8 w-8 text-sub hover:text-destructive"><Trash2 /></Button>}
+      </div>
     </li>
   );
 }
 
 function Avatar({ name, imageUrl }: { name: string; imageUrl: string | null }) {
   return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-200 text-cyan-800">
+    <span className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-chat-own text-foreground">
       {imageUrl ? (
         <img src={imageUrl} alt="" className="h-full w-full object-cover" />
       ) : name ? (
