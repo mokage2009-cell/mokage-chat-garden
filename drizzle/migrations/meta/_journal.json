@@ -36,6 +36,13 @@
       "when": 1794100265672,
       "tag": "0004_gallery_and_large_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796108422181,
+      "tag": "0005_chat_private_sync_and_own_delete",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "友達募集・コミュニティ・タイムライン・チャットが楽しめるコミュニケーションアプリ。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "google-site-verification", content: "lBTiy6cvZHUF0tKkqVDWq-hbiJEY1oaUbTKrrMOwDgg" },
     ],
   }),
   component: App,

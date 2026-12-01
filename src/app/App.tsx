@@ -4,8 +4,9 @@ import HomeScreen from "@/app/components/HomeScreen";
 import LoginScreen from "@/app/components/LoginScreen";
 import AdminScreen from "@/app/components/admin/AdminScreen";
 import { loadCurrentUser, signOut, type User } from "@/app/lib/auth";
+import { LayoutProvider } from '@/app/components/layout/LayoutProvider';
 
-function App() {
+function AppContent() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<"chat" | "admin">("chat");
@@ -52,4 +53,6 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return <LayoutProvider><AppContent /></LayoutProvider>;
+}

@@ -489,6 +489,11 @@ export type Database = {
         Returns: undefined
       }
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
+      can_access_chat: {
+        Args: { p_context: string; p_scope: string }
+        Returns: boolean
+      }
+      can_receive_chat_topic: { Args: { p_topic: string }; Returns: boolean }
       create_community_chat_room: {
         Args: {
           p_actor_login_id: string
