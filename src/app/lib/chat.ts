@@ -78,6 +78,23 @@ export async function fetchMessages(context: ChatContext, scopeId: string, befor
   return (data as unknown as ChatMessageRow[]).map(toMessage).reverse();
 }
 
+// Reconcile the loaded window (including earlier pages) without downloading an entire history.
+export async function refreshMessages(context: ChatContext, scopeId: string, loadedCount: number): Promise<ChatMessage[]> {
+  const limit = Math.max(50, loadedCount + 50);
+  const { data, error } = await supabase.from('chat_messages')
+    .select('id, context, scope_id, sender_login_id, body, media_url, media_type, call_type, call_duration_sec, call_status, created_at, sender:profiles!sender_login_id(display_name, avatar_image_url)')
+    .eq('context', context).eq('scope_id', scopeId).order('created_at', { ascending: false }).limit(limit);
+  if (error) throw new Error('メッセージを読み込めませんでした');
+  const rows = (data ?? []) as unknown as ChatMessageRow[];
+  return rows.map(toMessage).reverse();
+}
+
+export async function deleteChatMessage(messageId: string, loginId: string): Promise<void> {
+  const { data, error } = await supabase.from('chat_messages').delete()
+    .eq('id', messageId).eq('sender_login_id', loginId).select('id');
+  if (error || !data?.length) throw new Error('メッセージを削除できませんでした');
+}
+
 export async function sendTextMessage(
   context: ChatContext,
   scopeId: string,
