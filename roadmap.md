@@ -13,4 +13,5 @@
 - [ ] Constrain chat width and enlarge sender avatars.
 - [ ] Add sender-only message deletion and safe new-tab URL links.
 - [ ] Deliver incoming messages without reloading and verify two-user synchronization.
-- [ ] Add anonymous random chat; blocked pending confirmation of media retention notice and storage requirements.
+- [ ] Add anonymous random chat with hidden identities and admin media archive; public launch blocked until retention is described in the forthcoming terms.
+- [ ] Create terms of use later, including indefinite admin media retention; deferred at the user’s request.
