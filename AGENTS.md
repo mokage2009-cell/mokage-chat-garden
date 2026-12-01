@@ -18,3 +18,6 @@
 - Feature screens are lazy-loaded within the state-driven home shell to reduce initial downloads without changing navigation.
 - Gallery URLs and media are separate rows sharing a batch ID, so filters and cursor pagination operate on individual items; all signed-in users may read and send, with sender identity enforced by RLS.
 - Chat fetches recent paged history, and shared media rules validate text and batch limits with bounded upload concurrency to avoid loading entire histories or flooding uploads.
+- Layout preferences live in a hydrated provider and CSS width tokens; keep feature screens state-driven and adapt by available viewport width rather than device names.
+- Chat synchronization uses private, authorized, data-free room broadcasts with statement-level triggers and bounded-window refetches; never broadcast message bodies or unfiltered deletion events.
+- Message deletion must filter by message ID and caller identity and be enforced by RLS; parse HTTP(S) links with linkifyjs and open them with noopener/noreferrer.
