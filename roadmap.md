@@ -2,16 +2,16 @@
 - [x] Collapse timeline media until opened.
 - [x] Expand long-text and concurrent media chat sending.
 - [x] Add shared gallery with independent URL/media filters and paged history.
-- [ ] Improve safe loading/account performance and verify flows.
+- [x] Improve safe loading/account performance; rule tests and authenticated account creation verified.
 - [x] Fix directional admin conversation history and chat header profiles.
 - [x] Keep IDs visible in admin but never display or return passwords (already handled by auth).
 - [x] Move profile friendship controls beside the name.
 - [x] Compact recruitment pagination and allow authors to delete posts.
 - [x] Run rule tests and verify authenticated profiles, double-confirmation cancellation, and admin history from both perspectives.
-- [ ] Add Google Search Console verification metadata.
-- [ ] Add adaptive widths and layout templates below gallery, with wide-screen utility controls.
-- [ ] Constrain chat width and enlarge sender avatars.
-- [ ] Add sender-only message deletion and safe new-tab URL links.
-- [ ] Deliver incoming messages without reloading and verify two-user synchronization.
+- [x] Add Google Search Console verification metadata; confirmed in the rendered head.
+- [x] Add adaptive widths and layout templates below gallery, with wide-screen utility controls; verified on iPad and phone.
+- [x] Constrain chat width and enlarge sender avatars.
+- [x] Add sender-only message deletion and safe new-tab URL links; verified with two test users.
+- [x] Deliver incoming messages without reloading and verify two-user synchronization, including deletion.
 - [ ] Add anonymous random chat with hidden identities and admin media archive; public launch blocked until retention is described in the forthcoming terms.
 - [ ] Create terms of use later, including indefinite admin media retention; deferred at the user’s request.
