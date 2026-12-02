@@ -21,3 +21,5 @@
 - Layout preferences live in a hydrated provider and CSS width tokens; keep feature screens state-driven and adapt by available viewport width rather than device names.
 - Chat synchronization uses private, authorized, data-free room broadcasts with statement-level triggers and bounded-window refetches; never broadcast message bodies or unfiltered deletion events.
 - Message deletion must filter by message ID and caller identity and be enforced by RLS; parse HTTP(S) links with linkifyjs and open them with noopener/noreferrer.
+- Guest rooms use separate opaque session tokens and locked-down database RPCs, never anonymous Auth signup; room access, capacity, content rules and flood bans are enforced atomically in the database.
+- Keep the guest lobby and member app mounted under a shared state-driven workspace so changing views does not leave rooms or reset member navigation.
