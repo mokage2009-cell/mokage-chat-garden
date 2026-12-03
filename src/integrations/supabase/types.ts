@@ -28,6 +28,7 @@ export type Database = {
           scope_id: string
           sender_login_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           call_duration_sec?: number | null
@@ -77,6 +78,7 @@ export type Database = {
           owner_login_id: string
           owner_message: string
         }
+        ComputedFields: never
         Insert: {
           avatar_image_url?: string | null
           created_at?: string
@@ -120,6 +122,7 @@ export type Database = {
           last_message_at: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           community_id: string
           created_at?: string
@@ -154,6 +157,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           applicant_login_id: string
           community_id: string
@@ -190,6 +194,7 @@ export type Database = {
           deleted_at: string
           login_id: string
         }
+        ComputedFields: never
         Insert: {
           deleted_at?: string
           login_id: string
@@ -208,6 +213,7 @@ export type Database = {
           message: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_login_id: string
           created_at?: string
@@ -242,6 +248,7 @@ export type Database = {
           status: string
           target_login_id: string | null
         }
+        ComputedFields: never
         Insert: {
           applicant_login_id: string
           conversation_scope_id?: string | null
@@ -293,6 +300,7 @@ export type Database = {
           sender_login_id: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           created_at?: string
@@ -330,6 +338,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_login_id?: string | null
           body?: string
@@ -381,6 +390,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_number: number
           age?: number | null
@@ -415,17 +425,18 @@ export type Database = {
           community_ids: string[]
           created_at: string
           id: string
-          media: Json
+          media: NonNullable<Json>
           message: string
           title: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           author_login_id: string
           community_ids?: string[]
           created_at?: string
           id?: string
-          media?: Json
+          media?: NonNullable<Json>
           message?: string
           title: string
           visibility?: string
@@ -435,7 +446,7 @@ export type Database = {
           community_ids?: string[]
           created_at?: string
           id?: string
-          media?: Json
+          media?: NonNullable<Json>
           message?: string
           title?: string
           visibility?: string
@@ -457,6 +468,7 @@ export type Database = {
           message: string
           sender_login_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -502,7 +514,7 @@ export type Database = {
         }
         Returns: string
       }
-      current_login_id: { Args: never; Returns: string }
+      current_login_id: { Args: Record<PropertyKey, never>; Returns: string }
       delete_community_chat_room: {
         Args: { p_actor_login_id: string; p_room_id: string }
         Returns: undefined
@@ -511,7 +523,7 @@ export type Database = {
         Args: { p_actor_login_id: string; p_community_id: string }
         Returns: undefined
       }
-      is_app_owner: { Args: never; Returns: boolean }
+      is_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member_of_any: {
         Args: { p_ids: string[]; p_login: string }
         Returns: boolean
