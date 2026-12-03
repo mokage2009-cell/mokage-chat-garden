@@ -327,6 +327,211 @@ export type Database = {
           },
         ]
       }
+      guest_members: {
+        Row: {
+          active: boolean
+          banned_until: string | null
+          guest_id: string
+          last_seen: string
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          banned_until?: string | null
+          guest_id: string
+          last_seen?: string
+          room_id: string
+        }
+        Update: {
+          active?: boolean
+          banned_until?: string | null
+          guest_id?: string
+          last_seen?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_members_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guest_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "guest_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guest_messages: {
+        Row: {
+          body: string
+          created_at: string
+          guest_id: string
+          id: number
+          media: NonNullable<Json>
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          guest_id: string
+          id?: never
+          media?: NonNullable<Json>
+          room_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          guest_id?: string
+          id?: never
+          media?: NonNullable<Json>
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_messages_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guest_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "guest_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guest_rooms: {
+        Row: {
+          allowed: string[]
+          capacity: number | null
+          created_at: string
+          description: string
+          id: string
+          name: string
+          owner_id: string
+          password_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allowed?: string[]
+          capacity?: number | null
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          owner_id: string
+          password_hash?: string | null
+        }
+        Update: {
+          allowed?: string[]
+          capacity?: number | null
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          password_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_rooms_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "guest_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guest_sessions: {
+        Row: {
+          age: number | null
+          avatar_path: string | null
+          created_at: string
+          display_name: string
+          header_path: string | null
+          id: string
+          last_seen: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          age?: number | null
+          avatar_path?: string | null
+          created_at?: string
+          display_name?: string
+          header_path?: string | null
+          id?: string
+          last_seen?: string
+          token_hash: string
+        }
+        Update: {
+          age?: number | null
+          avatar_path?: string | null
+          created_at?: string
+          display_name?: string
+          header_path?: string | null
+          id?: string
+          last_seen?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      guest_uploads: {
+        Row: {
+          created_at: string
+          guest_id: string
+          kind: string
+          mime: string
+          path: string
+          room_id: string | null
+          size_bytes: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guest_id: string
+          kind: string
+          mime: string
+          path: string
+          room_id?: string | null
+          size_bytes: number
+        }
+        Update: {
+          created_at?: string
+          guest_id?: string
+          kind?: string
+          mime?: string
+          path?: string
+          room_id?: string | null
+          size_bytes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_uploads_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guest_uploads_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "guest_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_login_id: string | null
@@ -523,6 +728,11 @@ export type Database = {
         Args: { p_actor_login_id: string; p_community_id: string }
         Returns: undefined
       }
+      guest_chat: {
+        Args: { p_action: string; p_payload?: Json; p_token: string }
+        Returns: Json
+      }
+      guest_room_public: { Args: { p_id: string }; Returns: Json }
       is_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member_of_any: {
         Args: { p_ids: string[]; p_login: string }
