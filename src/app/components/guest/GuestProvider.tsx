@@ -32,7 +32,10 @@ export default function GuestProvider({ children }: { children: ReactNode }) {
  const request = useCallback(async (action: GuestAction, payload: Json = {}): Promise<GuestResponse> => {
   if (!token.current) throw new Error('接続を準備しています');
   const response = await call({ data: { token: token.current, action, payload } });
-  if (response.error) throw new Error(response.error);
+  if (response.error) {
+   if (response.bannedUntil) setError(response.error);
+   throw new Error(response.error);
+  }
   return response;
  }, [call]);
  const sync = useCallback(async () => {
@@ -44,7 +47,7 @@ export default function GuestProvider({ children }: { children: ReactNode }) {
    mutate(old => incoming.map(j => {
     const prior = old.find(r => r.room.id === j.room.id);
     const newCount = j.messages.filter(m => m.sender !== profile?.id && !prior?.messages.some(p => p.id === m.id)).length;
-    return { room: j.room, messages: mergeMessages(prior?.messages ?? [], j.messages).slice(-250), hasOlder: prior?.hasOlder ?? j.messages.length >= 50, unread: activeRef.current === j.room.id ? 0 : (prior?.unread ?? 0) + newCount };
+    return { room: j.room, messages: mergeMessages(prior?.messages ?? [], j.messages), hasOlder: prior?.hasOlder ?? j.messages.length >= 50, unread: activeRef.current === j.room.id ? 0 : (prior?.unread ?? 0) + newCount };
    })); setConnection('');
   } catch { setConnection('接続を確認中'); } finally { syncing.current = false; }
  }, [request, mutate, profile?.id]);

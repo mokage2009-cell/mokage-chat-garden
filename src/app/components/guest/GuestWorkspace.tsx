@@ -6,10 +6,10 @@ import GuestProfile from './GuestProfile';
 import GuestLobby from './GuestLobby';
 import GuestConversation from './GuestConversation';
 function Workspace({ member }: { member: ReactNode }) {
- const { active,setActive,joined,ready,error,sync } = useGuest();
+ const { active,setActive,joined,ready,error,sync,profile } = useGuest();
  const [refresh,setRefresh] = useState(0); const [refreshing,setRefreshing] = useState(false);
  useEffect(() => { if(active!=='lobby' && active!=='member' && !joined.some(r => r.room.id===active)) setActive('lobby'); }, [active,joined,setActive]);
- const reload = async () => { if(error) { window.location.reload(); return; } setRefreshing(true); await sync(); setRefresh(n => n+1); setRefreshing(false); };
+ const reload = async () => { if(!profile && error) { window.location.reload(); return; } setRefreshing(true); await sync(); setRefresh(n => n+1); setRefreshing(false); };
  return <div className="guest-workspace min-h-dvh bg-app text-foreground">
   <header className="sticky top-0 z-30 border-b border-border bg-surface">
    <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6"><span className="text-2xl font-bold text-guest-accent">convo</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="読み込み" title="読み込み" disabled={refreshing || !ready} onClick={() => { void reload(); }}><RefreshCw className={refreshing ? 'animate-spin':''} /></Button><Button variant={active==='member' ? 'default':'outline'} size="sm" onClick={() => setActive('member')}><LogIn />会員チャット</Button></div></div>
