@@ -23,3 +23,4 @@
 - Message deletion must filter by message ID and caller identity and be enforced by RLS; parse HTTP(S) links with linkifyjs and open them with noopener/noreferrer.
 - Guest rooms use separate opaque session tokens and locked-down database RPCs, never anonymous Auth signup; room access, capacity, content rules and flood bans are enforced atomically in the database.
 - Keep the guest lobby and member app mounted under a shared state-driven workspace so changing views does not leave rooms or reset member navigation.
+- Guest message delivery uses one shared three-second cursor poll only while rooms are joined; this supports unauthenticated room isolation without public realtime payloads or per-room polling.
