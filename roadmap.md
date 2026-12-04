@@ -16,6 +16,6 @@
 - [ ] Add anonymous random chat with hidden identities and admin media archive; public launch blocked until retention is described in the forthcoming terms.
 - [ ] Create terms of use later, including indefinite admin media retention; deferred at the user’s request.
 - [ ] Add guest room sessions, membership, capacity/password/content controls and server-enforced 10-minute flood bans.
-- [ ] Add default guest lobby, editable profile, room creation/details, search, pagination and refresh.
+- [ ] Add default guest lobby, editable profile, room creation/details, search, 10 rooms per page and refresh.
 - [ ] Keep multiple guest rooms and member chat active together; add private media sending.
 - [ ] Verify guest flows with separate browsers and concrete rule tests.
