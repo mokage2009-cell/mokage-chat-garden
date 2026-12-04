@@ -64,7 +64,7 @@ export default function GuestProvider({ children }: { children: ReactNode }) {
  }, [request]);
  useEffect(() => {
   if (!profile?.name) return;
-  void sync(); const interval = window.setInterval(() => { void sync(); }, 3000);
+  void sync(); const interval = window.setInterval(() => { if (joinedRef.current.length > 0) void sync(); }, 3000);
   const onVisible = () => { if (document.visibilityState === 'visible') void sync(); }; document.addEventListener('visibilitychange', onVisible);
   return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
  }, [profile?.name, sync]);
