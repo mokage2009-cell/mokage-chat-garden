@@ -1,49 +1,62 @@
-import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const HF_MODEL = "stabilityai/stable-diffusion-xl-base-1.0";
+import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 export type ImageGenResult =
-  | { ok: true; dataUrl: string }
-  | { ok: false; reason: "nsfw" | "no_key" | "busy" | "error"; message: string };
+  | { ok: true; dataUrl: string; remaining: number }
+  | { ok: false; reason: 'nsfw' | 'limit' | 'busy' | 'error'; message: string; remaining: number };
 
-export const generateImage = createServerFn({ method: "POST" })
+export const imageQuota = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc('image_quota');
+    if (error) throw new Error('残り回数を取得できませんでした');
+    return data;
+  });
+
+export const generateImage = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { prompt: string }) => {
-    const prompt = String(input?.prompt ?? "").trim();
-    if (prompt.length < 1 || prompt.length > 300) throw new Error("1〜300文字で入力してください");
+    const prompt = String(input?.prompt ?? '').trim();
+    if (!prompt || prompt.length > 300) throw new Error('1〜300文字で入力してください');
     return { prompt };
   })
-  .handler(async ({ data }): Promise<ImageGenResult> => {
-    const token = process.env["HUGGINGFACE_API_KEY"];
-    if (!token) {
-      return { ok: false, reason: "no_key", message: "画像生成の準備がまだできていません" };
+  .handler(async ({ data, context }): Promise<ImageGenResult> => {
+    const reservation = await context.supabase.rpc('reserve_image_generation');
+    if (reservation.error) throw new Error('生成の受付に失敗しました');
+    const value = reservation.data;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('生成の受付に失敗しました');
+    const remaining = typeof value['remaining'] === 'number' ? value['remaining'] : 0;
+    if (value['reason'] === 'limit') return { ok: false, reason: 'limit', remaining, message: '生成上限です！ 明日また生成可能です' };
+    if (value['reason'] === 'busy') return { ok: false, reason: 'busy', remaining, message: '無料サービスが混み合っています。45秒ほど待ってからお試しください' };
+    const requestId = value['id'];
+    if (typeof requestId !== 'string') throw new Error('生成の受付に失敗しました');
+    // Settlement is privileged: clients cannot refund their own successful generations.
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    async function settle(status: 'success' | 'failed') {
+      const result = await supabaseAdmin.from('image_requests').update({ status }).eq('id', requestId).eq('user_id', context.userId).eq('status', 'pending');
+      if (result.error) throw new Error('利用回数を保存できませんでした');
     }
-    const res = await fetch(`https://router.huggingface.co/hf-inference/models/${HF_MODEL}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        Accept: "image/png",
-      },
-      body: JSON.stringify({ inputs: data.prompt }),
-    });
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      console.error("HF error", res.status, text.slice(0, 300));
-      if (/nsfw|unsafe|inappropriate/i.test(text)) {
-        return { ok: false, reason: "nsfw", message: "nsfw" };
+    try {
+      const url = new URL(`https://image.pollinations.ai/prompt/${encodeURIComponent(data.prompt)}`);
+      url.searchParams.set('width', '1024');
+      url.searchParams.set('height', '1024');
+      url.searchParams.set('seed', String(Math.floor(Math.random() * 2147483647)));
+      url.searchParams.set('nologo', 'true');
+      url.searchParams.set('safe', 'true');
+      const response = await fetch(url, { headers: { Accept: 'image/*' } });
+      const type = response.headers.get('content-type')?.split(';')[0] ?? '';
+      if (!response.ok || !['image/png', 'image/jpeg', 'image/webp'].includes(type)) {
+        await settle('failed');
+        return { ok: false, reason: response.status === 429 ? 'busy' : 'error', remaining: remaining + 1, message: response.status === 429 ? '無料サービスが混み合っています。しばらく待ってからお試しください' : '画像を生成できませんでした。無料サービスの復旧後にお試しください' };
       }
-      if (res.status === 503 || res.status === 429) {
-        return { ok: false, reason: "busy", message: "AIが混み合っています。少し待ってからもう一度お試しください" };
-      }
-      return { ok: false, reason: "error", message: "画像を生成できませんでした" };
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length < 100 || bytes.length > 10 * 1024 * 1024) throw new Error('invalid image');
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      await settle('success');
+      return { ok: true, remaining, dataUrl: `data:${type};base64,${btoa(binary)}` };
+    } catch {
+      await settle('failed');
+      return { ok: false, reason: 'error', remaining: remaining + 1, message: '画像を生成できませんでした。しばらく待ってからお試しください' };
     }
-    const type = res.headers.get("content-type") ?? "image/png";
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    }
-    return { ok: true, dataUrl: `data:${type};base64,${btoa(bin)}` };
   });

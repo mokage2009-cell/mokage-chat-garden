@@ -205,6 +205,25 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_reads: {
+        Row: {
+          feature: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       friend_posts: {
         Row: {
           author_login_id: string
@@ -532,6 +551,28 @@ export type Database = {
           },
         ]
       }
+      image_requests: {
+        Row: {
+          created_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_login_id: string | null
@@ -728,11 +769,13 @@ export type Database = {
         Args: { p_actor_login_id: string; p_community_id: string }
         Returns: undefined
       }
+      feature_badges: { Args: { p_open?: string }; Returns: Json }
       guest_chat: {
         Args: { p_action: string; p_payload?: Json; p_token: string }
         Returns: Json
       }
       guest_room_public: { Args: { p_id: string }; Returns: Json }
+      image_quota: { Args: Record<PropertyKey, never>; Returns: number }
       is_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member_of_any: {
         Args: { p_ids: string[]; p_login: string }
@@ -744,6 +787,10 @@ export type Database = {
         Returns: undefined
       }
       remove_friend: { Args: { p_other_login_id: string }; Returns: undefined }
+      reserve_image_generation: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       update_community_join_mode: {
         Args: {
           p_actor_login_id: string

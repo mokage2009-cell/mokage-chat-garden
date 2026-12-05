@@ -19,3 +19,8 @@
 - [x] Add default guest lobby, editable profile, room creation/details, search, 10 rooms per page and refresh.
 - [x] Keep multiple guest rooms and member chat active together; add private media sending.
 - [x] Verify guest flows with separate browsers and concrete rule tests; checked six participants, paging, bans, passwords, capacity, image/video delivery and profile persistence.
+- [ ] Unify guest/member presentation and integrate member switching into header whitespace.
+- [ ] Restore real image generation with secure server-enforced daily quota.
+- [ ] Add persistent new-item counters for community chat, notifications, friend timeline, and direct chat; clear on opening.
+- [ ] Restrict chat read/send/update access to authorized participants and verify isolation.
+- [ ] Image provider must offer free use with generous limits; do not enable paid generation without approval.
