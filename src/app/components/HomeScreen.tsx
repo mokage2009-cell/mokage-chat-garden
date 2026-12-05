@@ -36,6 +36,9 @@ import Modal from "@/app/components/ui/Modal";
 import { useTheme, applyTheme, getStoredThemeId, THEMES, type Theme } from "@/app/lib/theme";
 import type { User } from "@/app/lib/auth";
 import LayoutModal from '@/app/components/layout/LayoutModal';
+import GuestSwitch from '@/app/components/guest/GuestSwitch';
+import { useBadges } from '@/app/hooks/useBadges';
+import type { Badges } from '@/app/lib/badgeRules';
 
 type MenuItem = {
   id: string;
@@ -157,6 +160,7 @@ function HomeContent({
   const [themeOpen, setThemeOpen] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
   const { currentTheme, themeId, changeTheme } = useTheme();
+  const { badges, error: badgeError } = useBadges(user.id, overlay);
 
   useEffect(() => {
     const stored = getStoredThemeId();
@@ -214,11 +218,12 @@ function HomeContent({
       style={{ backgroundColor: "var(--app-bg)" }}
     >
       <div className="mx-auto max-w-md">
-        <header className="flex items-center justify-between px-5 pb-4 pt-8">
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--app-text)" }}>
+        <header className="flex flex-wrap items-center justify-between gap-2 px-5 pb-4 pt-4">
+          <h1 className="min-w-0 flex-1 break-all text-xl font-bold" style={{ color: "var(--app-text)" }}>
             {displayName}
           </h1>
-          <div className="flex gap-2">
+          <div className="member-switch-anchor flex flex-wrap gap-2">
+            <GuestSwitch />
             {isOwner && onSwitchToAdmin && (
               <button
                 type="button"
@@ -274,6 +279,7 @@ function HomeContent({
         >
           <section className="w-full shrink-0 snap-center px-5" aria-label="ページ1">
             <MenuGrid
+              badges={badges}
               onSelect={(id) => {
                 if (id === "profile") setOverlay("profile");
                 if (id === "friends") setOverlay("friends");
@@ -309,6 +315,7 @@ function HomeContent({
             </div>
           </section>
         </div>
+        {badgeError && <p role="status" className="px-5 pt-3 text-xs text-sub">{badgeError}</p>}
       </div>
 
       <div className="fixed inset-x-0 bottom-6 z-20 flex justify-center gap-2">
@@ -347,29 +354,30 @@ function HomeContent({
   );
 }
 
-function MenuGrid({ onSelect }: { onSelect: (id: string) => void }) {
+function MenuGrid({ onSelect, badges }: { onSelect: (id: string) => void; badges: Badges }) {
   return (
     <div className="grid grid-cols-2 gap-4">
       {MENU_ITEMS.map((item) => (
-        <MenuCard key={item.id} item={item} onClick={() => onSelect(item.id)} />
+        <MenuCard key={item.id} item={item} count={Object.hasOwn(badges, item.id) ? Reflect.get(badges, item.id) : 0} onClick={() => onSelect(item.id)} />
       ))}
     </div>
   );
 }
 
-function MenuCard({ item, onClick }: { item: MenuItem; onClick: () => void }) {
+function MenuCard({ item, onClick, count = 0 }: { item: MenuItem; onClick: () => void; count?: number }) {
   const Icon = item.icon;
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       onClick={onClick}
-      className="group relative flex min-h-36 flex-col items-start overflow-hidden rounded-3xl p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+      className="group relative flex h-auto min-h-36 flex-col items-start justify-between overflow-hidden whitespace-normal rounded-3xl bg-surface p-5 text-left text-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
       style={{ backgroundColor: "var(--app-surface)", boxShadow: `0 1px 3px rgba(0,0,0,0.05)` }}
     >
       <span
         aria-hidden
         className={`absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-60 transition group-hover:scale-110 ${item.blob}`}
       />
+      {count > 0 && <span className="menu-badge" aria-label={`新着${count}件`}>{count}</span>}
       <span
         className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br shadow-md ${item.gradient}`}
       >
@@ -381,7 +389,7 @@ function MenuCard({ item, onClick }: { item: MenuItem; onClick: () => void }) {
       >
         {item.label}
       </span>
-    </button>
+    </Button>
   );
 }
 
