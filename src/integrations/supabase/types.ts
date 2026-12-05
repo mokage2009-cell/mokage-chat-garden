@@ -205,6 +205,25 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_reads: {
+        Row: {
+          feature: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       friend_posts: {
         Row: {
           author_login_id: string
@@ -728,6 +747,7 @@ export type Database = {
         Args: { p_actor_login_id: string; p_community_id: string }
         Returns: undefined
       }
+      feature_badges: { Args: { p_open?: string }; Returns: Json }
       guest_chat: {
         Args: { p_action: string; p_payload?: Json; p_token: string }
         Returns: Json

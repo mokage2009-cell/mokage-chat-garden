@@ -50,6 +50,13 @@
       "when": 1796285695377,
       "tag": "0006_guest_room_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796442523121,
+      "tag": "0007_secure_chat_and_feature_unread",
+      "breakpoints": true
     }
   ]
 }
