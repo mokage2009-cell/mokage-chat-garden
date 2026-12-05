@@ -23,3 +23,4 @@
 - [ ] Restore real image generation with secure server-enforced daily quota.
 - [ ] Add persistent new-item counters for community chat, notifications, friend timeline, and direct chat; clear on opening.
 - [ ] Restrict chat read/send/update access to authorized participants and verify isolation.
+- [ ] Image provider must offer free use with generous limits; do not enable paid generation without approval.
