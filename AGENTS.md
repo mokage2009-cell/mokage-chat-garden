@@ -24,3 +24,7 @@
 - Guest rooms use separate opaque session tokens and locked-down database RPCs, never anonymous Auth signup; room access, capacity, content rules and flood bans are enforced atomically in the database.
 - Keep the guest lobby and member app mounted under a shared state-driven workspace so changing views does not leave rooms or reset member navigation.
 - Guest message delivery uses one shared three-second cursor poll only while rooms are joined; this supports unauthenticated room isolation without public realtime payloads or per-room polling.
+- Guest and member views share theme tokens; member switching is integrated into the home header with a compact fallback on other screens to preserve joined rooms.
+- Feature badges use account-scoped database read markers and server aggregation, exclude self activity, and refresh through one bounded five-second poll while visible.
+- Free image generation uses the verified Pollinations Classic endpoint; reserve daily quota and the global 45-second interval atomically in the database, and settle requests only on the authenticated server.
+- Chat access policies reuse authorized scopes; call updates preserve immutable message fields and validate participant-specific state transitions.
