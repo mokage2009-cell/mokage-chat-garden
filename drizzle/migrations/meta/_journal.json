@@ -64,6 +64,13 @@
       "when": 1796442617899,
       "tag": "0008_preserve_authorized_call_responses",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796442657564,
+      "tag": "0009_free_image_generation_quota",
+      "breakpoints": true
     }
   ]
 }

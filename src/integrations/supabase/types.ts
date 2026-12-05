@@ -551,6 +551,28 @@ export type Database = {
           },
         ]
       }
+      image_requests: {
+        Row: {
+          created_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_login_id: string | null
@@ -753,6 +775,7 @@ export type Database = {
         Returns: Json
       }
       guest_room_public: { Args: { p_id: string }; Returns: Json }
+      image_quota: { Args: Record<PropertyKey, never>; Returns: number }
       is_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member_of_any: {
         Args: { p_ids: string[]; p_login: string }
@@ -764,6 +787,10 @@ export type Database = {
         Returns: undefined
       }
       remove_friend: { Args: { p_other_login_id: string }; Returns: undefined }
+      reserve_image_generation: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       update_community_join_mode: {
         Args: {
           p_actor_login_id: string
